@@ -1,25 +1,72 @@
+"use client";
+
 import { useState, useEffect, useRef, useCallback } from "react";
 import { Shield, Activity, Menu, X, Phone, Mail, Clock, MapPin, Heart, AlertTriangle, CheckCircle, ArrowRight, TrendingUp, Target, Zap, BookOpen, ChevronRight, ExternalLink, Eye, Dumbbell, BarChart3, ChevronLeft, Users, Calendar } from "lucide-react";
-import heroImg1 from "./yakyu4.jpg";
-import heroImg2 from "./yakyu5.jpg";
+import Image from "next/image";
+import heroImg1 from "@/public/yakyu4.jpg";
+import heroImg2 from "@/public/yakyu5.jpg";
 
 const NV = "#1a2744", OR = "#e86b2f", WH = "#ffffff";
-const useInView = (t = 0.1) => { const r = useRef(null); const [v, s] = useState(false); useEffect(() => { const e = r.current; if (!e) return; const o = new IntersectionObserver(([x]) => { if (x.isIntersecting) { s(true); o.unobserve(e); } }, { threshold: t }); o.observe(e); return () => o.disconnect(); }, [t]); return [r, v]; };
-const useCount = (e, on) => { const [v, s] = useState(0); useEffect(() => { if (!on) return; let t = 0; const st = e / 125; const id = setInterval(() => { t += st; if (t >= e) { s(e); clearInterval(id); } else s(Math.floor(t)); }, 16); return () => clearInterval(id); }, [on, e]); return v; };
-const Fa = ({ children, d = 0 }) => { const [r, v] = useInView(0.06); return <div ref={r} style={{ opacity: v ? 1 : 0, transform: v ? "translateY(0)" : "translateY(24px)", transition: "all .7s ease " + d + "s" }}>{children}</div>; };
-const SH = ({ en, jp, light }) => (<div style={{ marginBottom: 40 }}><div style={{ fontSize: 11, fontWeight: 700, color: OR, letterSpacing: 4 }}>{en}</div><h2 style={{ fontFamily: "'Noto Serif JP',serif", fontSize: "clamp(22px,3.5vw,32px)", fontWeight: 900, color: light ? WH : NV, marginTop: 4 }}>{jp}</h2><div style={{ width: 48, height: 3, background: OR, marginTop: 12, borderRadius: 2 }} /></div>);
+const useInView = (t = 0.1) => { const r = useRef<HTMLDivElement>(null); const [v, s] = useState(false); useEffect(() => { const e = r.current; if (!e) return; const o = new IntersectionObserver(([x]) => { if (x.isIntersecting) { s(true); o.unobserve(e); } }, { threshold: t }); o.observe(e); return () => o.disconnect(); }, [t]); return [r, v] as const; };
+const useCount = (e: number, on: boolean) => { const [v, s] = useState(0); useEffect(() => { if (!on) return; let t = 0; const st = e / 125; const id = setInterval(() => { t += st; if (t >= e) { s(e); clearInterval(id); } else s(Math.floor(t)); }, 16); return () => clearInterval(id); }, [on, e]); return v; };
+const Fa = ({ children, d = 0 }: { children: React.ReactNode; d?: number }) => { const [r, v] = useInView(0.06); return <div ref={r} style={{ opacity: v ? 1 : 0, transform: v ? "translateY(0)" : "translateY(24px)", transition: "all .7s ease " + d + "s" }}>{children}</div>; };
+const SH = ({ en, jp, light }: { en: string; jp: string; light?: boolean }) => (<div style={{ marginBottom: 40 }}><div style={{ fontSize: 11, fontWeight: 700, color: OR, letterSpacing: 4 }}>{en}</div><h2 style={{ fontFamily: "'Noto Serif JP',serif", fontSize: "clamp(22px,3.5vw,32px)", fontWeight: 900, color: light ? WH : NV, marginTop: 4 }}>{jp}</h2><div style={{ width: 48, height: 3, background: OR, marginTop: 12, borderRadius: 2 }} /></div>);
+
+function StatsSection() {
+  const [ref, vis] = useInView(0.2);
+  const stats = [
+    { icon: <Heart size={20} />, e: 2500, s: "件以上", l: "改善症例数" },
+    { icon: <Clock size={20} />, e: 15, s: "年以上", l: "施術歴" },
+    { icon: <MapPin size={20} />, e: 4, s: "店舗", l: "埼玉県内" },
+    { icon: <TrendingUp size={20} />, e: 95, s: "%以上", l: "選手復帰率" }
+  ];
+  
+  return (
+    <section id="stats" style={{ padding: "64px 0", background: NV + "06" }} ref={ref}>
+      <div style={{ maxWidth: 1100, margin: "0 auto", padding: "0 20px" }}>
+        <Fa><SH en="ACHIEVEMENT" jp="数字で見る実績" /></Fa>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(200px,1fr))", gap: 14 }}>
+          {stats.map((st, i) => (
+            <StatCard key={i} st={st} i={i} vis={vis} />
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function StatCard({ st, i, vis }: { st: { icon: React.ReactNode; e: number; s: string; l: string }; i: number; vis: boolean }) {
+  const c = useCount(st.e, vis);
+  return (
+    <Fa d={i * 0.08}>
+      <div style={{ background: WH, border: "1px solid " + NV + "15", borderRadius: 8, padding: "28px 20px", textAlign: "center" }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, paddingBottom: 14, marginBottom: 14, borderBottom: "2px solid " + OR }}>
+          <div style={{ width: 36, height: 36, borderRadius: 8, background: OR + "15", color: OR, display: "flex", alignItems: "center", justifyContent: "center" }}>{st.icon}</div>
+          <span style={{ fontSize: 13, fontWeight: 600, color: NV, opacity: .6 }}>{st.l}</span>
+        </div>
+        <div style={{ fontFamily: "'Noto Serif JP',serif", fontSize: 36, fontWeight: 900, color: NV }}>{c.toLocaleString()}<span style={{ fontSize: 14, color: OR }}>{st.s}</span></div>
+      </div>
+    </Fa>
+  );
+}
 
 export default function App() {
   const [mo, setMo] = useState(false);
   const [tab, setTab] = useState(0);
   const [sl, setSl] = useState(0);
   const [fm, setFm] = useState({ n: "", e: "", p: "", m: "" });
-  const go = useCallback(id => { setMo(false); document.getElementById(id)?.scrollIntoView({ behavior: "smooth" }); }, []);
+  const go = useCallback((id: string) => { setMo(false); document.getElementById(id)?.scrollIntoView({ behavior: "smooth" }); }, []);
   useEffect(() => { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;800&family=Noto+Serif+JP:wght@700;900&display=swap"; document.head.appendChild(l); }, []);
   useEffect(() => { const id = setInterval(() => setSl(p => (p + 1) % 3), 5000); return () => clearInterval(id); }, []);
 
   const NAV = [{ l: "実績", id: "stats" }, { l: "障害予防", id: "prev" }, { l: "年代別", id: "guide" }, { l: "セルフケア", id: "self" }, { l: "症例", id: "cases" }, { l: "相談", id: "contact" }];
   const nvA = NV + "cc", nvB = NV + "18", nvC = NV + "08";
+
+  const heroSlides = [
+    { t: "2026年度 野球障害予防プログラム", s: "選手の未来を守る専門的アプローチ", img: heroImg1 },
+    { t: "野球教室 開催予定", s: "プロ野球選手と学ぶ正しいフォーム", img: heroImg2 },
+    { t: "保護者・指導者向け 無料セミナー", s: "成長期のケガを防ぐために", img: heroImg1 }
+  ];
 
   return (
     <div style={{ fontFamily: "'Noto Sans JP',sans-serif", color: NV, background: WH }}>
@@ -54,9 +101,10 @@ export default function App() {
       {/* HERO SLIDER */}
       <section id="hero" style={{ background: NV + "06" }}>
         <div style={{ position: "relative", height: "clamp(420px, 56vw, 600px)", overflow: "hidden" }}>
-          {[{ t: "2026年度 野球障害予防プログラム", s: "選手の未来を守る専門的アプローチ", img: heroImg1 }, { t: "野球教室 開催予定", s: "プロ野球選手と学ぶ正しいフォーム", img: heroImg2 }, { t: "保護者・指導者向け 無料セミナー", s: "成長期のケガを防ぐために", img: heroImg1 }].map((b, i) => (
-            <div key={i} style={{ position: "absolute", inset: 0, backgroundImage: `url(${b.img})`, backgroundSize: "cover", backgroundPosition: "center", display: "flex", alignItems: "center", opacity: sl === i ? 1 : 0, transition: "opacity .8s", pointerEvents: sl === i ? "auto" : "none" }}>
-              <div style={{ maxWidth: 1100, margin: "0 auto", padding: "0 40px", width: "100%" }}>
+          {heroSlides.map((b, i) => (
+            <div key={i} style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", opacity: sl === i ? 1 : 0, transition: "opacity .8s", pointerEvents: sl === i ? "auto" : "none" }}>
+              <Image src={b.img} alt="" fill style={{ objectFit: "cover", objectPosition: "center" }} priority={i === 0} />
+              <div style={{ position: "relative", maxWidth: 1100, margin: "0 auto", padding: "0 40px", width: "100%", zIndex: 1 }}>
                 <h2 style={{ fontFamily: "'Noto Serif JP',serif", fontSize: "clamp(24px,4vw,40px)", color: WH, fontWeight: 900, marginBottom: 12, textShadow: "0 2px 8px rgba(0,0,0,0.5)" }}>{b.t}</h2>
                 <p style={{ fontSize: "clamp(14px,2vw,18px)", color: WH, opacity: .95, marginBottom: 24, textShadow: "0 1px 6px rgba(0,0,0,0.5)" }}>{b.s}</p>
                 <button onClick={() => go("contact")} style={{ background: WH, color: NV, border: "none", padding: "12px 28px", borderRadius: 6, fontSize: 14, fontWeight: 700, cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 6 }}>詳しく見る <ArrowRight size={15} /></button>
@@ -81,24 +129,7 @@ export default function App() {
       </section>
 
       {/* STATS */}
-      {(() => { const [ref, vis] = useInView(0.2); return (
-        <section id="stats" style={{ padding: "64px 0", background: NV + "06" }} ref={ref}>
-          <div style={{ maxWidth: 1100, margin: "0 auto", padding: "0 20px" }}>
-            <Fa><SH en="ACHIEVEMENT" jp="数字で見る実績" /></Fa>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(200px,1fr))", gap: 14 }}>
-              {[{ icon: <Heart size={20} />, e: 2500, s: "件以上", l: "改善症例数" }, { icon: <Clock size={20} />, e: 15, s: "年以上", l: "施術歴" }, { icon: <MapPin size={20} />, e: 4, s: "店舗", l: "埼玉県内" }, { icon: <TrendingUp size={20} />, e: 95, s: "%以上", l: "選手復帰率" }].map((st, i) => { const c = useCount(st.e, vis); return (
-                <Fa key={i} d={i * 0.08}><div style={{ background: WH, border: "1px solid " + NV + "15", borderRadius: 8, padding: "28px 20px", textAlign: "center" }}>
-                  <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, paddingBottom: 14, marginBottom: 14, borderBottom: "2px solid " + OR }}>
-                    <div style={{ width: 36, height: 36, borderRadius: 8, background: OR + "15", color: OR, display: "flex", alignItems: "center", justifyContent: "center" }}>{st.icon}</div>
-                    <span style={{ fontSize: 13, fontWeight: 600, color: NV, opacity: .6 }}>{st.l}</span>
-                  </div>
-                  <div style={{ fontFamily: "'Noto Serif JP',serif", fontSize: 36, fontWeight: 900, color: NV }}>{c.toLocaleString()}<span style={{ fontSize: 14, color: OR }}>{st.s}</span></div>
-                </div></Fa>
-              ); })}
-            </div>
-          </div>
-        </section>
-      ); })()}
+      <StatsSection />
 
       {/* PREVENTION */}
       <section id="prev" style={{ padding: "64px 0", background: WH }}>
@@ -148,7 +179,7 @@ export default function App() {
             ))}
           </div></Fa>
           <Fa d={0.15}>{(() => {
-            const tabIcons = [<Shield size={24} />, <TrendingUp size={24} />, <Target size={24} />, <Activity size={24} />];
+            const tabIcons = [<Shield key={0} size={24} />, <TrendingUp key={1} size={24} />, <Target key={2} size={24} />, <Activity key={3} size={24} />];
             const levels = [1, 2, 3, 2];
             const tabs = [
               { t: "成長期の体を守る", p: "1日50球", pw: "週200球以内", int: "楽しさ重視", w: ["投球後の肩・肘の痛み", "フォームの乱れ", "無理して投げたがる"], a: "勝利よりも成長を最優先にしましょう。骨や軟骨がまだ未成熟な時期です。" },
@@ -215,8 +246,8 @@ export default function App() {
         <div style={{ maxWidth: 1100, margin: "0 auto", padding: "0 20px" }}>
           <Fa><SH en="SELF CARE" jp="セルフケア・ストレッチ" /></Fa>
           <Fa d={0.05}><div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14, marginBottom: 24 }}>
-            <div style={{ borderRadius: 10, overflow: "hidden" }}><img src={heroImg1} alt="バッティング練習" style={{ width: "100%", height: 200, objectFit: "cover", display: "block" }} /></div>
-            <div style={{ borderRadius: 10, overflow: "hidden" }}><img src={heroImg2} alt="スライディング練習" style={{ width: "100%", height: 200, objectFit: "cover", display: "block" }} /></div>
+            <div style={{ borderRadius: 10, overflow: "hidden", position: "relative", height: 200 }}><Image src={heroImg1} alt="バッティング練習" fill style={{ objectFit: "cover" }} /></div>
+            <div style={{ borderRadius: 10, overflow: "hidden", position: "relative", height: 200 }}><Image src={heroImg2} alt="スライディング練習" fill style={{ objectFit: "cover" }} /></div>
           </div></Fa>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(240px,1fr))", gap: 14 }}>
             {[{ t: "肩甲骨ストレッチ", icon: <Activity size={18} />, time: "30秒 x 3セット", steps: ["両腕を前に伸ばし手を組む", "背中を丸めて肩甲骨を広げる", "30秒キープし戻す"] },
@@ -242,8 +273,8 @@ export default function App() {
       <section id="parents" style={{ padding: "64px 0", background: WH }}>
         <div style={{ maxWidth: 1100, margin: "0 auto", padding: "0 20px" }}>
           <Fa><SH en="FOR PARENTS & COACHES" jp="保護者・指導者の方へ" /></Fa>
-          <Fa d={0.05}><div style={{ borderRadius: 12, overflow: "hidden", marginBottom: 24 }}>
-            <img src={heroImg2} alt="全力でプレーする少年野球選手" style={{ width: "100%", height: 260, objectFit: "cover", objectPosition: "center 30%", display: "block" }} />
+          <Fa d={0.05}><div style={{ borderRadius: 12, overflow: "hidden", marginBottom: 24, position: "relative", height: 260 }}>
+            <Image src={heroImg2} alt="全力でプレーする少年野球選手" fill style={{ objectFit: "cover", objectPosition: "center 30%" }} />
           </div></Fa>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(320px,1fr))", gap: 20 }}>
             <Fa d={0.1}><div style={{ background: WH, border: "2px solid " + OR + "40", borderRadius: 8, padding: 28 }}>
@@ -291,7 +322,9 @@ export default function App() {
 
       {/* VISION */}
       <section id="vision" style={{ position: "relative", padding: "64px 0", background: NV, color: WH, overflow: "hidden" }}>
-        <div style={{ position: "absolute", inset: 0, backgroundImage: `url(${heroImg1})`, backgroundSize: "cover", backgroundPosition: "center", opacity: 0.15 }} />
+        <div style={{ position: "absolute", inset: 0, opacity: 0.15 }}>
+          <Image src={heroImg1} alt="" fill style={{ objectFit: "cover", objectPosition: "center" }} />
+        </div>
         <div style={{ maxWidth: 700, margin: "0 auto", padding: "0 20px", position: "relative", zIndex: 1 }}>
           <Fa><SH en="VISION" jp="地域の野球少年を守りたい" light /></Fa>
           {[{ y: "2024-25", t: "専門サイト開設", d: "SEO対策で質の高いコンテンツを継続発信。", done: true },
@@ -339,7 +372,7 @@ export default function App() {
           <Fa><SH en="CONTACT" jp="お問い合わせ" /></Fa>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(300px,1fr))", gap: 32 }}>
             <Fa d={0.05}><div>
-              {[{ n: "n", l: "お名前", t: "text", p: "山田 太郎" }, { n: "e", l: "メールアドレス", t: "email", p: "example@email.com" }, { n: "p", l: "お電話番号", t: "tel", p: "090-1234-5678" }].map(f => <div key={f.n} style={{ marginBottom: 14 }}><label style={{ display: "block", fontSize: 12, fontWeight: 600, color: NV, opacity: .55, marginBottom: 6 }}>{f.l}</label><input type={f.t} placeholder={f.p} value={fm[f.n]} onChange={e => setFm(p => ({ ...p, [f.n]: e.target.value }))} style={{ width: "100%", padding: "12px 14px", border: "1px solid " + NV + "20", borderRadius: 6, fontSize: 14, outline: "none", boxSizing: "border-box", color: NV }} /></div>)}
+              {[{ n: "n", l: "お名前", t: "text", p: "山田 太郎" }, { n: "e", l: "メールアドレス", t: "email", p: "example@email.com" }, { n: "p", l: "お電話番号", t: "tel", p: "090-1234-5678" }].map(f => <div key={f.n} style={{ marginBottom: 14 }}><label style={{ display: "block", fontSize: 12, fontWeight: 600, color: NV, opacity: .55, marginBottom: 6 }}>{f.l}</label><input type={f.t} placeholder={f.p} value={fm[f.n as keyof typeof fm]} onChange={e => setFm(p => ({ ...p, [f.n]: e.target.value }))} style={{ width: "100%", padding: "12px 14px", border: "1px solid " + NV + "20", borderRadius: 6, fontSize: 14, outline: "none", boxSizing: "border-box", color: NV }} /></div>)}
               <div style={{ marginBottom: 14 }}><label style={{ display: "block", fontSize: 12, fontWeight: 600, color: NV, opacity: .55, marginBottom: 6 }}>お問い合わせ内容</label><textarea rows={4} placeholder="お気軽にご記入ください" value={fm.m} onChange={e => setFm(p => ({ ...p, m: e.target.value }))} style={{ width: "100%", padding: "12px 14px", border: "1px solid " + NV + "20", borderRadius: 6, fontSize: 14, fontFamily: "inherit", outline: "none", resize: "vertical", boxSizing: "border-box", color: NV }} /></div>
               <button onClick={() => alert("送信完了（デモ）")} style={{ width: "100%", padding: 14, background: OR, color: WH, border: "none", borderRadius: 6, fontSize: 15, fontWeight: 700, cursor: "pointer" }}>送信する</button>
             </div></Fa>
