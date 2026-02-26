@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import './globals.css'
 
 export const metadata: Metadata = {
   title: '野球障害予防ラボ',
@@ -12,9 +13,6 @@ export default function RootLayout({
 }) {
   return (
     <html lang="ja">
-      <head>
-        <style dangerouslySetInnerHTML={{ __html: '* { margin: 0; padding: 0; } body { -webkit-font-smoothing: antialiased; }' }} />
-      </head>
       <body>{children}</body>
     </html>
   )
